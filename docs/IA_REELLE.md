@@ -1,0 +1,49 @@
+# Génis et consommation IA
+
+Dans **Paramétrage**, choisir **Mock**, **Local** ou **API**, puis cliquer sur **Appliquer**. SQLite conserve le réglage. En l’absence de choix enregistré, Mock est actif. La variable `MOCK_AI` est ignorée. La file capture le fournisseur, le modèle et les paramètres de coût à l’insertion. Les réparations utilisent la configuration du job parent. Une ancienne tâche en file sans configuration enregistrée est interrompue avec libération de sa réservation. Aucun basculement automatique.
+
+Pour **Local**, démarrer Ollama sur la machine DjinnIA et y installer un modèle, par exemple avec `ollama pull qwen3.5:4b`. Choisir le modèle dans la liste de **Paramétrage** et cliquer sur **Appliquer**. DjinnIA vérifie la compatibilité avant d’activer le choix. `OLLAMA_URL` reste un réglage serveur limité à une origine HTTP de boucle locale. `OLLAMA_CONTEXT_TOKENS` fixe un plafond de contexte, limité par la capacité publiée par Ollama. La migration importe une seule fois l’ancien `OLLAMA_MODEL` pour les installations ayant déjà enregistré un fournisseur. Local et Mock coûtent 0 € en API externe.
+
+DjinnIA vérifie la capacité publiée par Ollama avant la mise en file, puis avant la génération. Il alloue le contexte par paliers jusqu’au plus petit des plafonds annoncé par le modèle et configuré par DjinnIA (32 768 par défaut). Il demande à Ollama de désactiver la troncature de l’entrée et le décalage de la fenêtre. `OLLAMA_TIMEOUT_SECONDS` fixe le délai par appel (1 à 1 800 secondes, 1 200 par défaut). Un délai dépassé ou une réponse interrompue conserve le jeu précédent. Les journaux serveur indiquent la raison de fin, le contexte et les mesures disponibles. [API Ollama](https://docs.ollama.com/api/chat)
+
+## API OpenAI
+
+Dans **Paramétrage → Génis**, sélectionner **API**, choisir un modèle OpenAI accessible au projet et cliquer sur **Appliquer**. Ce choix est enregistré et s’applique aux nouveaux vœux et créations. **Préparer le jeu** permet de choisir un autre modèle pour une génération précise. `OPENAI_MODEL` reste la valeur de secours. Pour un modèle personnalisé configuré côté serveur, `INPUT_EUR_PER_MILLION` et `OUTPUT_EUR_PER_MILLION` doivent être des nombres finis positifs. L’effort de raisonnement est facultatif et dépend du modèle.
+
+Les deux sélecteurs API affichent les modèles tarifés du catalogue DjinnIA que l’inventaire OpenAI du projet signale comme disponibles. Le catalogue utilise les tarifs standard en dollars d’OpenAI et le coefficient de provision `OPENAI_EUR_PER_USD` (1,35 par défaut, marge comprise). Le modèle configuré côté serveur peut aussi être proposé avec ses tarifs locaux s’il ne figure pas au catalogue. Le modèle et les tarifs sont enregistrés au lancement du job. La provision utilise le plein tarif d’entrée et le coût estimé applique le tarif de cache aux tokens rapportés. [Tarifs OpenAI](https://developers.openai.com/api/docs/pricing)
+
+Injecter `OPENAI_API_KEY` dans l’environnement du service Node via le gestionnaire de secrets. La clé ne doit figurer ni dans Git ni dans le frontend. Node charge les réglages locaux de `.env` au démarrage, avec priorité aux variables déjà injectées. Redémarrer après modification et vérifier le diagnostic **Consommation IA**. Aucun basculement automatique entre simulation et IA réelle.
+
+Le budget global `BUDGET_EUR` vaut 5 € par défaut, avec un plafond de 100 €. Les nouvelles réservations s’arrêtent à 95 % du plafond configuré. L’estimation réservée est remplacée par le coût calculé sur l’usage rapporté. Si l’usage est inconnu, la provision est conservée. Le compteur inclut les coûts historiques et archivés. Comparer les estimations à la facture du fournisseur.
+
+La génération utilise l’API Responses avec `store: false`, `truncation: "disabled"` et un délai de 120 secondes par appel. Lorsqu’un patch est inapplicable ou tronqué, DjinnIA peut faire une seconde tentative par étape, dans la limite du budget. À partir de 75 % du contexte configuré, le serveur interroge le compteur gratuit d’OpenAI au plus une fois par tentative. Il reprend son estimation si le compteur est indisponible. Le compteur peut confirmer une génération complète mise en file à la suite d’un dépassement estimé de 25 % au plus. L’inventaire facultatif `npm run models` nécessite une clé et liste les identifiants accessibles au projet sans lancer de génération. [Comptage OpenAI](https://help.openai.com/en/articles/4936856-understanding-and-counting-tokens)
+
+La description du jeu initial conserve jusqu’à 20 000 caractères, espaces et sauts de ligne compris. `OPENAI_CONTEXT_TOKENS` fixe la capacité exploitable par l’API.
+
+**Créer** part de la description. Les vœux d’équipe, **Améliorer** et **Corriger** modifient une copie de la révision sélectionnée. Chaque révision de préparation conserve sa validation après **Prévisualiser**. **Publier** reste une action explicite. Les générations d’atelier et leur éventuelle réparation passent par la file et le budget communs. [Vœux et validation](SESSIONS_ET_CANDIDATES.md)
+
+Les métriques de chaque révision regroupent la génération et sa réparation éventuelle. Le coût estimé vient des tokens rapportés et des tarifs enregistrés dans chaque job. La provision avant appel est conservée séparément à partir de cette mise à jour. Les anciens montants de provision et les compteurs absents restent inconnus. La consultation de ces mesures laisse le calcul du budget global intact.
+
+## Modifications et limites
+
+Le serveur extrait les blocs HTML et JavaScript avec parse5 et Acorn. Il présente le document par blocs, avec des repères de lignes et les noms de fonctions ou variables détectés. Si le document dépasse le contexte, il envoie la liste des blocs et les extraits les plus pertinents pour le vœu. Le modèle peut demander du code supplémentaire. Les identifiants et extraits ne valent que pour la copie présentée lors de cet appel.
+
+Le résultat est une liste JSON de remplacements. Chaque opération adresse une plage de lignes précise ou une sous-chaîne unique d’un bloc visible. Le serveur rejette les plages hors bloc et les ancrages absents, ambigus ou chevauchants. Les vœux de deux ou trois étapes numérotées sont traités dans l’ordre. Une demande peut utiliser au plus trois appels de génération, puis une réparation automatique si le document produit échoue à la validation. Le code entre étapes reste en mémoire. L’annulation, un manque de budget ou l’échec d’une étape conserve la version active. La file, le quota et la réservation restent associés au vœu. Une seule révision est activée à la fin, après la validation Docker et la vérification que la source est toujours courante.
+
+L’estimation d’entrée de secours additionne la moitié des octets UTF‑8 et la moitié des signes hors lettres, chiffres et espaces, arrondies séparément. Elle ajoute une marge de 768 tokens pour l’encadrement et le schéma. Avec Ollama, le tokenizer réel est celui du modèle chargé. Le modèle Qwen testé utilise un BPE `qwen35` avec 248 320 entrées de vocabulaire. L’API publique Ollama testée ne propose pas de comptage de chat à vide. Ollama rapporte le comptage réel de l’entrée et de la sortie après le traitement. Les journaux enregistrent les deux chiffres et l’estimation utilisée pour l’admission.
+
+| Opération | Réserve de sortie par appel |
+|---|---:|
+| Modification, correction ou réparation incrémentale | 8 000 tokens, jusqu’à 12 000 lors d’une relance pour réponse tronquée |
+| Création complète, réparation d’une création complète ou fusion | 12 000 tokens |
+| Narration de succession | 4 000 tokens |
+
+L’import accepte 150 000 octets UTF‑8. Le stockage, la validation et la diffusion acceptent jusqu’à 262 144 octets par révision de jeu. Un fichier de cette taille peut être modifié à partir d’extraits. Pour une fusion, les jeux sources sont nécessaires dans le contexte. Pour une succession, seuls les noms, les descriptions et la narration précédente entrent dans le contexte.
+
+Le contrat HTML v5 impose un jeu autonome, la conservation de la saisie Unicode et des contrôles tactiles. Docker exécute le document complet sur les formats ordinateur et téléphone dans un conteneur sans réseau, sans accès aux fichiers hôtes et limité à 768 Mio. Les résultats distinguent notamment les erreurs JavaScript, les ressources bloquées et l’absence de contenu visible. Le démarrage validé donne une assurance technique. Les règles de jeu spécifiques, comme les pouvoirs du Djinn, demandent une recette fonctionnelle. [Contrat de génération](../server/prompts.js)
+
+**Consommation IA** présente le budget API historique et ses montants par état d’atelier. Les métriques par modèle indiquent les appels et réparations, les tokens d’entrée, de sortie et de cache disponibles, et la durée de traitement. Les dépenses antérieures à l’enregistrement du fournisseur restent incluses dans le budget, avec des compteurs éventuellement inconnus. La liste des équipes se limite aux équipes et ateliers actifs. La durée inclut la validation technique. Le coût reste estimé au tarif d’entrée configuré, y compris les tokens en cache. Les gains de consommation restent à mesurer.
+
+## Affichage du Puissance 4
+
+Sur la révision initiale, le CSS impose un ratio de 1/1,18 à une colonne de six cellules carrées. En aperçu sur ordinateur, les cellules mesurent 98,8 px de haut et le haut de deux rangées successives est séparé de 20,8 px. Les cellules se superposent d’environ 78 px. En HTML autonome, à la taille intérieure de l’iframe, les mesures sont identiques. La révision corrigée dimensionne la grille à 7/6, ajuste sa largeur à la hauteur disponible et répartit les cellules sur les six rangées. En aperçu, en plein écran et en HTML autonome, les rangées ne se chevauchent plus aux formats 1280 × 800, 390 × 844 et 844 × 390. Pour un défaut similaire, décrire dans **Modifier le jeu → Corriger** les dimensions attendues et le chevauchement observé.

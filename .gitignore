@@ -1,0 +1,39 @@
+node_modules/
+dist/
+.env
+*.sqlite*
+
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Bases et sauvegardes locales
+*.db
+*.db-*
+*.sqlite3*
+*.bak
+*.backup
+backup/
+backups/
+
+# Journaux et sorties générées
+*.log
+logs/
+.cache/
+.vite/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# Fichiers temporaires
+tmp/
+temp/
+*.tmp
+*.swp
+*~
+.DS_Store
+~$*
+docs/*_wifi.*

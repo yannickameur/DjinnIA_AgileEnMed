@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; form-action 'none'; base-uri 'none'">
+  <title>Grand final</title>
+  <style>
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { --accent: #ffd381; --glow: #603f92; margin: 0; color: #fff; background: radial-gradient(ellipse at 80% 0%, var(--glow), #101227 63%); font: 1rem/1.45 system-ui, sans-serif; }
+    body[data-theme="foret"] { --accent: #d8f69a; --glow: #216456; }
+    body[data-theme="ocean"] { --accent: #a2faff; --glow: #225587; }
+    body[data-theme="aurore"] { --accent: #ffcded; --glow: #872660; }
+    section { min-height: 100vh; min-height: 100dvh; padding: clamp(12px, 3vw, 24px); display: flex; flex-direction: column; gap: 10px; }
+    #story { justify-content: center; max-width: 48rem; margin: auto; }
+    h1, h2, p { margin: 0; overflow-wrap: anywhere; }
+    #story h1 { font-size: clamp(2rem, 8vw, 5rem); line-height: 1.03; }
+    #story p { max-width: 58ch; }
+    #story button { align-self: flex-start; margin-top: 8px; }
+    #progress { color: var(--accent); }
+    #play h2 { font-size: clamp(1rem, 3vw, 1.4rem); }
+    #stage { display: flex; flex: 1; min-height: 220px; }
+    iframe { width: 100%; border: 1px solid #ffffff45; border-radius: 10px; background: #101227; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    button { min-height: 44px; border: 1px solid var(--accent); border-radius: 8px; padding: 7px 14px; color: #171327; background: var(--accent); font: inherit; font-weight: 650; cursor: pointer; }
+    #retry { background: transparent; color: #fff; }
+    :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <section id="story">
+    <h1 tabindex="-1"></h1>
+    <p id="narration"></p>
+    <p id="credits"></p>
+    <button id="continue"></button>
+  </section>
+  <section id="play" hidden>
+    <p id="progress"></p>
+    <h2 tabindex="-1"></h2>
+    <div id="stage"></div>
+    <div class="actions">
+      <button id="retry">Rejouer ce niveau</button>
+      <button id="next"></button>
+    </div>
+  </section>
+  <!-- narrative -->
+  <script>
+    const adventure = JSON.parse(document.getElementById('adventure').textContent);
+    const story = document.getElementById('story'), play = document.getElementById('play');
+    const stage = document.getElementById('stage'), forward = document.getElementById('continue');
+    const next = document.getElementById('next');
+    let level = 0;
+    document.title = adventure.title;
+    document.body.dataset.theme = adventure.theme;
+    function showStory(title, text, label, action, credits = '') {
+      stage.replaceChildren();
+      play.hidden = true;
+      story.hidden = false;
+      const heading = story.querySelector('h1');
+      heading.textContent = title;
+      document.getElementById('narration').textContent = text;
+      document.getElementById('credits').textContent = credits;
+      forward.textContent = label;
+      forward.onclick = action;
+      heading.focus();
+    }
+    function intro() {
+      level = 0;
+      showStory(adventure.title, adventure.intro, 'Commencer l’aventure', launch,
+        'Créations de ' + adventure.levels.map(item => item.name).join(' · '));
+    }
+    function launch() {
+      story.hidden = true;
+      play.hidden = false;
+      const item = adventure.levels[level];
+      const heading = play.querySelector('h2');
+      heading.textContent = item.name;
+      document.getElementById('progress').textContent = 'Niveau ' + (level + 1) + ' / ' + adventure.levels.length;
+      const frame = document.createElement('iframe');
+      frame.title = 'Jeu de ' + item.name;
+      frame.setAttribute('sandbox', 'allow-scripts');
+      frame.srcdoc = new TextDecoder().decode(Uint8Array.from(atob(item.document), character => character.charCodeAt(0)));
+      stage.replaceChildren(frame);
+      next.textContent = level + 1 === adventure.levels.length ? 'Voir la conclusion' : 'Niveau suivant';
+      heading.focus();
+    }
+    document.getElementById('retry').onclick = launch;
+    next.onclick = () => {
+      level++;
+      if (level === adventure.levels.length)
+        showStory('Conclusion', adventure.end, 'Recommencer l’aventure', intro);
+      else
+        showStory('Prochain niveau · ' + adventure.levels[level].name, adventure.transitions[level - 1], 'Jouer ce niveau', launch);
+    };
+    addEventListener('message', event => {
+      if (event.source === stage.firstElementChild?.contentWindow && event.data?.type === 'djinnia:escape')
+        parent.postMessage({type:'djinnia:escape'}, '*');
+    });
+    addEventListener('keydown', event => {
+      if (event.key === 'Escape') parent.postMessage({type:'djinnia:escape'}, '*');
+    });
+    intro();
+  </script>
+</body>
+</html>

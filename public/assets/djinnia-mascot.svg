@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 700" role="img" aria-labelledby="title desc">
+<title id="title">DjinnIA — mascotte du Djinn robotique</title>
+<desc id="desc">Un petit génie robot violet et cyan surgit d'un smartphone, entouré d'étincelles magiques.</desc>
+<defs>
+ <radialGradient id="halo"><stop stop-color="#8c66ff" stop-opacity=".60"/><stop offset="1" stop-color="#8c66ff" stop-opacity="0"/></radialGradient>
+ <linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#74f2ff"/><stop offset=".52" stop-color="#787cf7"/><stop offset="1" stop-color="#bd65f9"/></linearGradient>
+ <linearGradient id="phone" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#2d315f"/><stop offset="1" stop-color="#11142e"/></linearGradient>
+ <linearGradient id="screen" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#3d277e"/><stop offset="1" stop-color="#24c6e6"/></linearGradient>
+ <linearGradient id="smoke" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#5be1fb" stop-opacity=".9"/><stop offset="1" stop-color="#c06bff" stop-opacity=".2"/></linearGradient>
+ <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="10"/></filter>
+</defs>
+<circle cx="450" cy="308" r="285" fill="url(#halo)"/>
+<g fill="#ffe98a">
+ <path d="M122 212l10 25 26 10-26 10-10 25-10-25-26-10 26-10z"/>
+ <path d="M735 120l9 22 23 9-23 9-9 22-9-22-23-9 23-9z"/>
+ <path d="M690 365l8 19 19 8-19 8-8 19-8-19-19-8 19-8z"/>
+</g>
+<g fill="#a8edff"><circle cx="210" cy="100" r="7"/><circle cx="781" cy="281" r="6"/><circle cx="171" cy="420" r="6"/><circle cx="607" cy="67" r="5"/></g>
+<g transform="translate(300 436) rotate(-7 150 108)">
+ <rect x="5" y="5" width="295" height="245" rx="35" fill="#080b25" opacity=".3" filter="url(#glow)"/>
+ <rect x="0" y="0" width="295" height="245" rx="35" fill="url(#phone)" stroke="#a6b6ff" stroke-width="9"/>
+ <rect x="20" y="21" width="255" height="198" rx="21" fill="url(#screen)"/>
+ <rect x="115" y="9" width="65" height="9" rx="5" fill="#858bca"/>
+ <circle cx="147" cy="230" r="5" fill="#9bf2ff"/>
+ <path d="M45 159q94-98 207-6" fill="none" stroke="#8cecff" stroke-opacity=".3" stroke-width="12"/>
+</g>
+<path d="M408 478q-66-68-22-116 20-22 51-36 7-60 25-78 22 44 28 90 70 38 43 103-9 22-8 38-28-38-69-20-30 12-48 19z" fill="url(#smoke)" opacity=".85"/>
+<g transform="translate(0 -16)">
+ <path d="M363 376q-84 17-118-37" fill="none" stroke="#7b8cfa" stroke-width="43" stroke-linecap="round"/>
+ <circle cx="241" cy="325" r="30" fill="#76eaff" stroke="#c1fbff" stroke-width="5"/>
+ <path d="M533 375q78 17 119-46" fill="none" stroke="#9c71fc" stroke-width="43" stroke-linecap="round"/>
+ <circle cx="652" cy="315" r="30" fill="#b68cff" stroke="#d7c5ff" stroke-width="5"/>
+ <path d="M381 354c-18 50-17 89 68 122 89-32 89-76 69-122" fill="url(#body)" stroke="#c7efff" stroke-width="8"/>
+ <rect x="322" y="172" width="254" height="212" rx="88" fill="url(#body)" stroke="#d2faff" stroke-width="9"/>
+ <path d="M355 196q100-72 187 1" fill="none" stroke="#f5dcff" stroke-width="12" stroke-linecap="round" opacity=".75"/>
+ <rect x="353" y="239" width="192" height="105" rx="46" fill="#1e2855"/>
+ <ellipse cx="405" cy="289" rx="19" ry="26" fill="#a6faff"/>
+ <ellipse cx="497" cy="289" rx="19" ry="26" fill="#a6faff"/>
+ <circle cx="409" cy="282" r="7" fill="#fff"/>
+ <circle cx="501" cy="282" r="7" fill="#fff"/>
+ <path d="M427 321q23 21 48 0" fill="none" stroke="#a6faff" stroke-width="7" stroke-linecap="round"/>
+ <path d="M449 172v-37" stroke="#8ceaff" stroke-width="12" stroke-linecap="round"/>
+ <circle cx="449" cy="126" r="18" fill="#ffe88b" stroke="#fff6ca" stroke-width="6"/>
+ <circle cx="341" cy="278" r="15" fill="#f0b5ff"/>
+ <circle cx="559" cy="278" r="15" fill="#f0b5ff"/>
+ <path d="M424 391l25-19 25 19-25 19z" fill="#ffe79d" stroke="#fff8d3" stroke-width="4"/>
+</g>
+<g fill="none" stroke="#e9b8ff" stroke-width="5" stroke-linecap="round" opacity=".65">
+ <path d="M264 498q-30-38 13-62"/><path d="M631 478q33-35-11-64"/>
+</g>
+</svg>

@@ -1,0 +1,33 @@
+{
+  "name": "djinnia",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "server": "node --env-file-if-exists=.env server/index.js",
+    "build": "tsc --noEmit && vite build",
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "test": "node --test tests/*.test.js",
+    "models": "node scripts/list-models.js",
+    "pretest": "npm run build",
+    "validator:build": "docker build -t djinnia-validator:1 validator"
+  },
+  "dependencies": {
+    "acorn": "^8.19.0",
+    "express": "^5.1.0",
+    "openai": "^6.0.0",
+    "parse5": "^8.1.1",
+    "qrcode": "^1.5.4",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/qrcode": "^1.5.5",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "playwright": "^1.58.2",
+    "typescript": "^5.9.0",
+    "vite": "^7.1.0"
+  }
+}

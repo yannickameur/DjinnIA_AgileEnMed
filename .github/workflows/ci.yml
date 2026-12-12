@@ -1,0 +1,26 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: docker build -t djinnia-validator:1 validator
+      - name: Préparer Google Chrome
+        shell: bash
+        run: |
+          if [[ ! -x /usr/bin/google-chrome ]]; then
+            chrome_deb="$RUNNER_TEMP/google-chrome-stable.deb"
+            curl --fail --silent --show-error --location --retry 3 \
+              https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb \
+              --output "$chrome_deb"
+            sudo apt-get update
+            sudo apt-get install -y "$chrome_deb"
+          fi
+          /usr/bin/google-chrome --version
+      - run: npm test
